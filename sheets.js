@@ -96,7 +96,7 @@ function merge(loc, rem, base) {
 // ---------- Hojas legibles ----------
 function tablas() {
   const v = x => x.videos.map(y => 'https://youtu.be/' + y.id).join(' ');
-  const tut = (x, cat) => x.videos.map(y => [x.name, cat, y.title, y.ch, 'https://youtu.be/' + y.id, y.at ? y.at.split('-').reverse().join('/') : '']);
+  const tut = (x, cat) => x.videos.map(y => [x.name, x.notes || '', 'https://youtu.be/' + y.id, y.title, y.ch, cat, y.at ? y.at.split('-').reverse().join('/') : '']);
   const p = S.profile || {};
   return {
     'APP Perfil': [[T('Dato'), T('Valor')], [T('Nombre'), p.name || ''], [T('Año de nacimiento'), p.born || ''], [T('Altura (cm)'), p.height || ''], [T('Contextura'), p.build || ''], [T('Sexo'), p.sex || ''], [T('Objetivo'), p.goal || ''], [T('Nivel'), p.level || ''], [T('Días por semana'), p.days || ''], [T('Lesiones o límites'), p.limits || ''], ['', ''], [T('Fecha'), T('Peso corporal (kg)')], ...[...S.body].sort((a, b) => a.date.localeCompare(b.date)).map(b => [b.date.split('-').reverse().join('/'), b.kg])],
@@ -105,10 +105,10 @@ function tablas() {
     'APP Asesorías': [[T('Asesoría'), T('Qué pide'), T('Fuentes'), T('Solo esas fuentes'), T('Incluye marcas'), T('Privacidad')], ...S.presets.map(p => [p.name, p.ask, p.src.map(i => S.src.find(x => x.id === i)?.title).filter(Boolean).join('; '), p.only ? T('Sí') : T('No'), p.marks ? T('Sí') : T('No'), { min: T('Protegida'), aprox: T('Aproximada'), full: T('Completa') }[p.priv]])],
     'APP Planes': [[T('Plan'), T('En uso'), T('Orden'), T('Día'), T('Rutina')], ...S.plans.flatMap(p => p.days.map((d, i) => [p.name, p.id === S.plan ? T('Sí') : T('No'), i + 1, dayName(d), R(d.rid)?.name || '']))],
     'APP Asesorías guardadas': [[T('Fecha'), T('Nombre'), T('Sobre'), T('Resumen'), 'PDF'], ...S.adv.map(a => [a.date.split('-').reverse().join('/'), a.name, a.on, a.r.resumen, a.drive ? 'https://drive.google.com/file/d/' + a.drive : ''])],
-    'APP Rutinas': [[T('Día'), T('Bloque'), T('Ejercicio'), T('Categoría'), T('Series'), 'Reps', T('Peso (kg)'), T('Descanso (seg)'), T('Tiempo (min)'), T('Alternativa'), T('Notas')],
+    'APP Rutinas': [[T('Día'), T('Bloque'), T('Ejercicio'), T('Categoría'), T('Series'), 'Reps', T('Peso (kg)'), T('Descanso (seg)'), T('Tiempo (min)'), T('Alternativa'), T('Descripción')],
     ...S.routines.flatMap(r => r.items.map(i => { const x = E(i.ex); return [r.name, i.block, x.name, x.cat, i.series, i.reps, i.kg, i.rest || '', i.mins || '', x.alt, x.notes]; }))],
-    'APP Ejercicios': [[T('Ejercicio'), T('Categoría'), T('Alternativas'), T('Notas'), T('Videos')], ...Object.values(S.ex).map(x => [x.name, x.cat, x.alt, x.notes, v(x)])],
-    'APP Ejercicios guardados': [[T('Ejercicio'), T('Categoría'), T('Tutorial'), T('Canal'), T('Enlace'), T('Guardado el')], ...Object.values(S.ex).flatMap(x => tut(x, x.cat)), ...S.skills.flatMap(k => tut(k, T('Deporte')))],
+    'APP Ejercicios': [[T('Ejercicio'), T('Categoría'), T('Alternativas'), T('Descripción'), T('Videos')], ...Object.values(S.ex).map(x => [x.name, x.cat, x.alt, x.notes, v(x)])],
+    'APP Ejercicios guardados': [[T('Ejercicio'), T('Descripción'), T('Enlace'), T('Video'), T('Canal'), T('Categoría'), T('Guardado el')], ...Object.values(S.ex).flatMap(x => tut(x, x.cat)), ...S.skills.flatMap(k => tut(k, T('Deporte')))],
     'APP Deportes': [[T('Fecha'), T('Semana'), T('Deporte'), T('Minutos'), 'Distancia', T('Unidad'), T('Esfuerzo'), T('Nota')], ...[...S.sk].sort((a, b) => a.date.localeCompare(b.date)).map(s => { const k = S.skills.find(k => k.id === s.skill) || { name: '', unit: '' }; return [s.date.split('-').reverse().join('/'), weekOf(s.date), k.name, s.min, s.dist || '', s.dist ? k.unit : '', s.rpe || '', s.note]; })],
   };
 }
@@ -121,7 +121,7 @@ function planTablas(p) {
   for (const rid of new Set(ds.map(d => d.rid))) {
     const r = R(rid), on = ds.flatMap((d, i) => d.rid === rid ? [i + 1 + (d.label ? ` (${d.label})` : '')] : []);
     out.push({ v: [] }, { k: 'rutina', c: colr(r.color), v: [r.name, `${T('Día')} ${on.join(', ')}`] },
-      { k: 'cab', v: [T('Ejercicio'), T('Bloque'), T('Categoría'), T('Series'), 'Reps', T('Peso (kg)'), T('Descanso (seg)'), T('Tiempo (min)'), T('Alternativa'), T('Notas'), T('Videos')] },
+      { k: 'cab', v: [T('Ejercicio'), T('Bloque'), T('Categoría'), T('Series'), 'Reps', T('Peso (kg)'), T('Descanso (seg)'), T('Tiempo (min)'), T('Alternativa'), T('Descripción'), T('Videos')] },
       ...r.items.map(i => { const x = E(i.ex); return { v: [x.name, T(i.block), T(x.cat), n(i.series), n(i.reps), n(i.kg), i.rest || '', i.mins || '', x.alt, x.notes, x.videos.map(y => 'https://youtu.be/' + y.id).join(' ')] }; }));
   }
   return out;
@@ -327,7 +327,7 @@ const Sync = window.Sync = (() => {
     const st = busy ? T('Sincronizando…') : L?.err ? `<b style="color:var(--red)">${esc(L.err)}</b>` : L?.at ? `«Última sincronización:» ${new Date(L.at).toLocaleString(LOC, { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })}` : T('Aún sin sincronizar.');
     return `<p><b>${esc(S.profile?.name || ACC.name)}</b><br><span class="mut">${esc(ACC.email)}</span></p><p class="mut" style="margin-top:6px">${st}</p><div class="btns"><button class="btn pri" data-a="syncNow" ${busy ? 'disabled' : ''}>«Sincronizar»</button>${L?.file ? `<a class="btn" target="_blank" rel="noopener" href="https://docs.google.com/spreadsheets/d/${encodeURIComponent(L.file)}">«Abrir planilla»</a>` : ''}<button class="btn" data-a="profile">«Editar perfil»</button><button class="btn del" data-a="logout">«Cerrar sesión»</button></div>`;
   }
-  const open = () => { L = null; if (!on()) return; try { L = JSON.parse(localStorage.getItem(K())); } catch { } L ||= { file: '', rev: '', base: null, at: 0, err: '' }; try { const k = localStorage.getItem(YT); if (k && !ytKey()) { localStorage.setItem(ytSlot(), k); localStorage.removeItem(YT); } } catch { } if (Auth.valid()) run(); }; // la clave de YouTube que ya estaba en el equipo pasa a la primera cuenta
+  const open = () => { L = null; if (!on()) return; try { L = JSON.parse(localStorage.getItem(K())); } catch { } L ||= { file: '', rev: '', base: null, at: 0, err: '' }; if (Auth.valid()) run(); };
   function logout() {
     if (!DEMO && ACC) { // si todo está en la planilla, no deja copia en el equipo
       if (!dirty() && L?.at && !L.err) { try { localStorage.removeItem(keyOf()); localStorage.removeItem(K()); indexedDB.deleteDatabase('nagym-fuentes'); } catch { } }
@@ -376,10 +376,10 @@ function setWeight(date, kg) { S.body = S.body.filter(b => b.date !== date); S.b
 function mineHtml() {
   const L = !DEMO && Sync.state(), li = a => `<ul class="steps">${a.map(x => `<li>${x}</li>`).join('')}</ul>`, dir = (k, n) => L?.dirs?.[k] ? `<a target="_blank" rel="noopener" href="https://drive.google.com/drive/folders/${encodeURIComponent(L.dirs[k])}">${n}</a>` : `<b>${n}</b>`;
   return `<p>«tolift no tiene una base de datos propia. Tu información se guarda en» <b>«tu»</b> «Google Drive, a tu nombre. Puedes abrirla, copiarla o borrarla cuando quieras, incluso sin la app.»</p>
-  <h2>«Qué se guarda en tu Drive»</h2><p>«Todo queda en una sola carpeta,» ${dir('raiz', 'tolift')}:</p>${li([`«Una planilla»${L?.file ? ` (<a target="_blank" rel="noopener" href="https://docs.google.com/spreadsheets/d/${encodeURIComponent(L.file)}">«abrirla»</a>)` : ''} «con tu perfil, peso corporal, planes, rutinas, ejercicios, tutoriales guardados, sesiones, deportes, fuentes, asesorías y ajustes.»`, T('Una planilla por cada plan de entrenamiento, con su nombre y una tabla por rutina.'), `«La carpeta» ${dir('fuentes', 'Fuentes')}«, con los archivos que agregas desde tu equipo.»`, `«La carpeta» ${dir('asesorias', 'Asesorías')}«, con tus asesorías en PDF.»`])}
+  <h2>«Qué se guarda en tu Drive»</h2><p>«Todo queda en una sola carpeta,» ${dir('raiz', 'tolift')}:</p>${li([`«Una planilla»${L?.file ? ` (<a target="_blank" rel="noopener" href="https://docs.google.com/spreadsheets/d/${encodeURIComponent(L.file)}">«abrirla»</a>)` : ''} «con tu perfil, peso corporal, planes, rutinas, ejercicios con sus enlaces de YouTube, sesiones, deportes, fuentes, asesorías y ajustes.»`, T('Una planilla por cada plan de entrenamiento, con su nombre y una tabla por rutina.'), `«La carpeta» ${dir('fuentes', 'Fuentes')}«, con los archivos que agregas desde tu equipo.»`, `«La carpeta» ${dir('asesorias', 'Asesorías')}«, con tus asesorías en PDF.»`])}
   <h2>«Qué permite vincular Google»</h2>${li([T('Ver tu nombre y tu correo, para reconocer tu cuenta.'), T('Crear y actualizar los archivos de tolift en tu Drive.'), T('Leer los archivos que tú elijas con Explorar mi Drive. El permiso de Google también dejaría editarlos, pero la app solo los lee.')])}
   <h2>«Qué no puede hacer»</h2>${li([T('Ver tus otros archivos de Drive ni la lista de ellos.'), T('Entrar a tu Gmail, Calendario, Contactos, Fotos o tu cuenta de YouTube.'), T('Saber tu contraseña de Google.'), T('Mostrarle tus datos a otra persona, tampoco a quien administra la app.')])}
-  <h2>«Qué queda fuera de tu Drive»</h2>${li([T('En este equipo: una copia para usarla sin internet, la sesión que estás anotando, el idioma, los archivos de más de 5 MB y tus claves de YouTube y Gemini. Las claves nunca se suben a tu Drive.'), T('En YouTube: el texto de tus búsquedas, que se envía con tu propia clave.'), T('En el servicio de IA: solo lo que tú decidas enviar al pedir una asesoría.'), T('En OpenStreetMap: solo si buscas centros cercanos, tu ubicación redondeada o la comuna que escribas. No se guarda.'), T('En los enlaces que compartes: la rutina o el plan, sin tus sesiones ni tu perfil.')])}
+  <h2>«Qué queda fuera de tu Drive»</h2>${li([T('En este equipo: una copia para usarla sin internet, la sesión que estás anotando, el idioma, los archivos de más de 5 MB y tu clave de Gemini. La clave nunca se sube.'), T('En YouTube: los enlaces que pegas, para mostrar su título, su miniatura y el video.'), T('En el servicio de IA: solo lo que tú decidas enviar al pedir una asesoría.'), T('En OpenStreetMap: solo si buscas centros cercanos, tu ubicación redondeada o la comuna que escribas. No se guarda.'), T('En los enlaces que compartes: la rutina o el plan, sin tus sesiones ni tu perfil.')])}
   <h2>«¿Cuántas veces hay que vincular?»</h2><p>«Una sola por persona. Google entrega un pase que dura cerca de una hora. Cuando vence, la app lo renueva con tu primer toque: puede asomarse una ventana un instante, sin volver a pedirte permisos. En un equipo nuevo hay que entrar una vez.»</p>
   <div class="btns"><button class="btn" data-a="backup">«Descargar todo»</button><a class="btn" target="_blank" rel="noopener" href="https://myaccount.google.com/permissions">«Quitar el permiso»</a></div>`;
 }

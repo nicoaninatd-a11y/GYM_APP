@@ -36,15 +36,13 @@ Sin este paso la app funciona sin cuentas y guarda todo en el dispositivo. Los u
 
 El ID de cliente es público por diseño. Solo funciona desde las direcciones del paso 4.
 
-## Tutoriales de YouTube (cada persona pone su clave)
+## Lista de ejercicios con enlaces de YouTube
 
-Tú no configuras nada. Cada persona crea su propia clave gratis de *YouTube Data API v3* y la pega en la app: se la pide el buscador la primera vez, con los pasos, y se cambia o se borra en Ajustes.
+No hay nada que configurar. En *Ejercicios > Agregar ejercicio* cada persona escribe el nombre, una descripción si quiere, y pega el enlace de YouTube. La app no busca en YouTube ni usa claves.
 
-- La clave queda solo en el equipo, separada por cuenta. No va al Drive, a los respaldos ni al repositorio. En un equipo nuevo se pega otra vez.
-- Cada clave permite 100 búsquedas al día. Repetir una búsqueda de los últimos 30 días y ver videos no gasta.
-- Buscar o ver un tutorial no guarda nada. Al tocar *Guardar*, el ejercicio y su tutorial quedan en la app y en la hoja *APP Ejercicios guardados*. Al quitar el video, sale de la hoja.
-- `google/busquedas.gs` era la lista compartida anterior y ya no se usa. Si la habías activado, puedes borrar esa implementación y su clave.
-- Las reglas de YouTube piden un solo proyecto de Google Cloud por app y no mencionan el caso de que cada usuario traiga su clave. Entre amigos no debería importar; si publicas la app para mucha gente, conviene consultarlo con su formulario de auditoría.
+- Todo queda en la hoja *APP Ejercicios guardados* de su planilla.
+- Los ejercicios de las rutinas que aún no tienen enlace aparecen debajo, para agregárselo con un toque.
+- Un ejercicio se puede eliminar si no está en una rutina ni en el historial. Si lo está, se le puede quitar el video.
 
 ## Explorar Drive desde la app (opcional, lo hace solo el dueño)
 
@@ -52,7 +50,7 @@ Agrega el botón *Explorar mi Drive* en las fuentes. Requiere tener activadas la
 
 1. En el **mismo proyecto** de Google Cloud habilita **Google Picker API**.
 2. Crea otra *Clave de API*. En *Restricciones de API* deja solo **Google Picker API**. En *Sitios web* agrega `https://nicoaninatd-a11y.github.io/*` y `https://docs.google.com/*`. Sin el segundo, Google dice que la clave no es válida.
-3. Cópiala en `pickerKey` de `config.js`. Puede ser pública porque solo sirve desde tu sitio y solo para abrir el selector. No uses aquí la clave de YouTube.
+3. Cópiala en `pickerKey` de `config.js`. Puede ser pública porque solo sirve desde tu sitio y solo para abrir el selector.
 
 - La app solo puede leer los archivos elegidos. Quitar una fuente nunca borra el archivo original.
 - Los Google Docs y las presentaciones se leen como PDF. De las hojas de cálculo se lee solo la primera hoja.
@@ -105,7 +103,7 @@ Español e inglés, en Ajustes o en la pantalla de entrada. Las traducciones est
 - Que el repositorio sea público permite leer y copiar el código, no cambiarlo. Solo escriben tú y quien agregues como colaborador.
 - Activa la verificación en dos pasos en GitHub y en Google. Tu cuenta es la puerta de entrada a la app.
 - No aceptes *pull requests* que no entiendas y no agregues colaboradores que no conozcas.
-- **Nunca subas** al repositorio: una clave de Gemini, el secreto del cliente de OAuth ni tus archivos de respaldo. Tampoco una clave de YouTube: YouTube prohíbe ponerla en código abierto.
+- **Nunca subas** al repositorio: una clave de Gemini, el secreto del cliente de OAuth ni tus archivos de respaldo.
 - Los demás sitios que publiques en `nicoaninatd-a11y.github.io` comparten el almacenamiento del navegador con esta app. No publiques ahí código ajeno.
 
 ## Datos
@@ -121,7 +119,6 @@ Español e inglés, en Ajustes o en la pantalla de entrada. Las traducciones est
 | `app.js` | Toda la lógica y las pantallas |
 | `app.css` | Colores y diseño |
 | `config.js` | Lo que completas tú: cuentas, selector de Drive y modelo de IA |
-| `google/busquedas.gs` | Ya no se usa. Era la lista compartida de búsquedas |
 | `drive.html` y `drive.js` | Selector de Google Drive, aislado del resto |
 | `privacidad.html` | Página de privacidad. Completa el correo de contacto |
 | `sheets.js` | Cuenta, perfil, planilla y limpieza de datos |

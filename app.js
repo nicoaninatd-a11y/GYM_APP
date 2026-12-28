@@ -29,7 +29,7 @@ const COLS = [['#c4161c', '#fff'], ['#1552b5', '#fff'], ['#f4c20d', '#161616'], 
 
 // ---------- Datos ----------
 const DEMO = window.NADEMO; // solo existe en la vista de prueba
-const ACK = DEMO ? 'nagym.demo.cuenta' : 'nagym.cuenta', YT = 'nagym.youtube';
+const ACK = DEMO ? 'nagym.demo.cuenta' : 'nagym.cuenta';
 let ACC = null; try { ACC = JSON.parse(localStorage.getItem(ACK)); } catch { }
 if (!DEMO && !CONFIG.googleClientId) ACC = null;
 const keyOf = () => DEMO ? 'nagym.demo6' : ACC ? 'nagym.v1.' + ACC.sub : 'nagym.v1';
@@ -69,8 +69,7 @@ function localSave() {
   catch (e) { if (!saveFailed) toast(T('No se pudo guardar. Descarga un respaldo en Ajustes.')); saveFailed = true; }
 }
 S = load();
-const ytSlot = () => ACC ? YT + '.' + ACC.sub : YT; // cada persona usa su propia clave, también si comparten el equipo
-const ytKey = () => { try { return localStorage.getItem(ytSlot()) || ''; } catch { return ''; } };
+try { Object.keys(localStorage).filter(k => /^nagym\.(youtube|busquedas)/.test(k)).forEach(k => localStorage.removeItem(k)); } catch { } // claves y búsquedas de YouTube de versiones anteriores: ya no se usan
 
 const ui = { tab: 'hoy', rid: null, open: null, edit: null, q: '' };
 const R = id => S.routines.find(r => r.id === id);
@@ -179,7 +178,7 @@ function card(d, it) {
   const x = exFor(d, it), e = d.e[it.id], open = ui.open === it.id, last = lastOf(x.id, d.logId), done = fullDone(e, x.cat);
   let h = `<article class="ex" id="c-${it.id}"><header><button class="tick ${done ? 'on' : ''}" data-a="tickAll" data-id="${it.id}" aria-pressed="${done}" aria-label="«Marcar» ${esc(x.name)}"><i>${ic('check')}</i></button>
   <button class="tg" data-a="toggle" data-id="${it.id}" aria-expanded="${open}"><b>${esc(x.name)}</b><small>${esc(planText(it)) || esc(T(x.cat))}</small></button>
-  <button class="ic" data-a="${x.videos.length ? 'playList' : 'vsearch'}" data-t="ex" data-id="${esc(x.id)}" data-name="${esc(x.name)}" data-cat="${esc(x.cat)}" aria-label="${x.videos.length ? T('Ver video guía') : T('Buscar video guía')}" ${x.videos.length ? '' : 'style="opacity:.5"'}>${ic('play')}</button></header>`;
+  <button class="ic" data-a="${x.videos.length ? 'playList' : 'addLink'}" data-t="ex" data-id="${esc(x.id)}" data-name="${esc(x.name)}" data-cat="${esc(x.cat)}" aria-label="${x.videos.length ? T('Ver video guía') : T('Agregar enlace de video')}" ${x.videos.length ? '' : 'style="opacity:.5"'}>${ic('play')}</button></header>`;
   if (!open) return h + '</article>';
   h += '<div class="body">';
   if (x.notes) h += `<p>${esc(x.notes)}</p>`;
@@ -203,7 +202,7 @@ function card(d, it) {
   if (alts.length) h += `<div class="chips" style="padding:4px 0 10px"><button class="chip flat ${e?.sub ? '' : 'on'}" style="background:${e?.sub ? 'var(--bg)' : ''}" data-a="sub" data-id="${it.id}" data-n="">${esc(E(it.ex).name)}</button>${alts.map(a => `<button class="chip flat ${e?.sub === a ? 'on' : ''}" style="background:${e?.sub === a ? '' : 'var(--bg)'}" data-a="sub" data-id="${it.id}" data-n="${esc(a)}">${esc(a)}</button>`).join('')}</div>`;
   h += `<input class="in" data-id="${it.id}" data-v="note" value="${esc(e?.note ?? '')}" placeholder="«Nota (opcional)»" aria-label="«Nota»">`;
   h += `<div class="vids">${x.videos.map((v, i) => vthumb(v, 'ex', x.id, i)).join('')}</div>`;
-  h += `<button class="lnk" data-a="vsearch" data-t="ex" data-id="${esc(x.id)}" data-name="${esc(x.name)}" data-cat="${esc(x.cat)}">${ic('play')}${x.videos.length ? T('Agregar otro video') : T('Buscar video guía')}</button>${S.ex[x.id] ? `<button class="lnk" data-a="exDetail" data-id="${x.id}">«Ver progreso»</button>` : ''}`;
+  h += `<button class="lnk" data-a="addLink" data-t="ex" data-id="${esc(x.id)}" data-name="${esc(x.name)}" data-cat="${esc(x.cat)}">${ic('plus')}${x.videos.length ? T('Agregar otro video') : T('Agregar enlace de video')}</button>${S.ex[x.id] ? `<button class="lnk" data-a="exDetail" data-id="${x.id}">«Ver progreso»</button>` : ''}`;
   return h + '</div></article>';
 }
 const vthumb = (v, t, id, i) => `<button class="vid" data-a="play" data-t="${t}" data-id="${esc(id)}" data-i="${i}"><img loading="lazy" alt="" src="https://i.ytimg.com/vi/${esc(v.id)}/mqdefault.jpg"><span>${esc(v.title)}</span></button>`;
@@ -261,22 +260,25 @@ function sheetItem(rid, i, name) { // rid 'hoy' = solo la sesión actual
   <label class="f">«Series»<input id="i-series" value="${esc(it.series)}"></label><label class="f">«Reps»<input id="i-reps" value="${esc(it.reps)}"></label>
   <label class="f">«Peso (kg)»<input id="i-kg" inputmode="decimal" value="${esc(it.kg)}"></label><label class="f">«Descanso (seg)»<input id="i-rest" inputmode="numeric" value="${it.rest || ''}"></label>
   <label class="f">«Duración (min)»<input id="i-mins" inputmode="numeric" value="${it.mins || ''}"></label><label class="f">«Alternativas»<input id="i-alt" value="${esc(x.alt)}" placeholder="«Separadas por coma»"></label></div>
-  <label class="f">«Notas de técnica»<textarea id="i-notes" rows="2">${esc(x.notes)}</textarea></label>
+  <label class="f">«Descripción (opcional)»<textarea id="i-notes" rows="2">${esc(x.notes)}</textarea></label>
   ${it.ex ? '<p class="mut">«Si cambias el nombre, se conserva el historial del ejercicio.»</p>' : ''}
   <div class="btns"><button class="btn pri" name="ok">«Guardar»</button>${it.ex ? `<button type="button" class="btn del" data-a="delItem" data-id="${rid}" data-i="${i}">«Quitar de la rutina»</button>` : rid === 'hoy' ? '' : '<button class="btn" name="more">«Guardar y agregar otro»</button>'}</div></form>`, rid === 'hoy' ? null : () => sheetRoutine(rid));
 }
 
 // ---------- Vista: Ejercicios ----------
 function viewEjercicios() {
-  return plainTop(T('Ejercicios')) + `<div class="pad" style="padding-top:16px"><div class="srch"><input class="in" id="ex-q" type="search" placeholder="«Buscar ejercicio o técnica»" aria-label="«Buscar ejercicio»" value="${esc(ui.q)}" autocomplete="off"></div><div id="ex-list">${exList()}</div></div>`;
+  return plainTop(T('Ejercicios'), T('Tu lista de ejercicios con sus videos de YouTube.')) + `<div class="pad" style="padding-top:16px"><button class="btn pri wide" data-a="newEx">${ic('plus')}«Agregar ejercicio»</button><div class="srch" style="margin-top:12px"><input class="in" id="ex-q" type="search" placeholder="«Buscar en mi lista»" aria-label="«Buscar en mi lista»" value="${esc(ui.q)}" autocomplete="off"></div><div id="ex-list">${exList()}</div></div>`;
 }
-function exList() {
-  const q = norm(ui.q), l = Object.values(S.ex).filter(e => norm(e.name).includes(q)).sort((a, b) => a.name.localeCompare(b.name, 'es'));
-  let h = ui.q.trim() ? `<div class="btns"><button class="btn pri" data-a="vsearch" data-t="any" data-name="${esc(ui.q.trim())}">${ic('play')}«Buscar videos de “»${esc(ui.q.trim())}”</button>${findEx(ui.q) ? '' : `<button class="btn" data-a="newEx" data-name="${esc(ui.q.trim())}">${ic('plus')}«Crear ejercicio»</button>`}</div>` : '';
-  return h + `<ul class="list" style="margin-top:8px">${l.map(e => {
-    const last = lastOf(e.id), m = last && mark(last);
-    return `<li><button class="go" data-a="exDetail" data-id="${e.id}"><b>${esc(e.name)}</b><small>${esc(T(e.cat))}${e.videos.length ? ` · ${plural(e.videos.length, T('video'), T('videos'))}` : ''}</small></button>${m != null ? `<span class="val">${nf(m)} ${CATS[last.cat]}</span>` : ''}</li>`;
-  }).join('')}</ul>${l.length ? '' : '<p class="mut" style="margin-top:16px">«No tienes un ejercicio con ese nombre.»</p>'}`;
+function exList() { // primero la lista de la persona (con enlace); después los ejercicios de sus rutinas que aún no tienen
+  const q = norm(ui.q), l = Object.values(S.ex).filter(e => norm(e.name + ' ' + e.notes).includes(q)).sort((a, b) => a.name.localeCompare(b.name, 'es'));
+  const mine = l.filter(e => e.videos.length), rest = l.filter(e => !e.videos.length);
+  const row = e => {
+    const last = lastOf(e.id), m = last && mark(last), v = e.videos.length, d = `data-t="ex" data-id="${e.id}" data-name="${esc(e.name)}" data-cat="${esc(e.cat)}"`;
+    return `<li><button class="go" data-a="exDetail" data-id="${e.id}"><b>${esc(e.name)}</b><small class="cut">${esc(e.notes || T(e.cat))}</small></button>${m != null ? `<span class="val">${nf(m)} ${CATS[last.cat]}</span>` : ''}<button class="ic" data-a="${v ? 'playList' : 'addLink'}" ${d} aria-label="${v ? T('Ver video de') : T('Agregar enlace a')} ${esc(e.name)}">${ic(v ? 'play' : 'plus')}</button></li>`;
+  };
+  if (q && !l.length) return `<p class="mut" style="margin-top:16px">«No tienes un ejercicio con ese nombre.»</p><div class="btns"><button class="btn" data-a="newEx" data-name="${esc(ui.q.trim())}">${ic('plus')}«Agregar “»${esc(ui.q.trim())}”</button></div>`;
+  return (mine.length ? `<h2>«Mis ejercicios»</h2><ul class="list">${mine.map(row).join('')}</ul>` : q ? '' : '<div class="empty" style="margin-top:16px"><p>«Tu lista está vacía. Agrega un ejercicio con su nombre y pega el enlace de YouTube que quieras guardar.»</p></div>')
+    + (rest.length ? `<h2>«Sin enlace todavía»</h2><ul class="list">${rest.map(row).join('')}</ul>` : '');
 }
 const charts = new Map();
 function sheetEx(id) {
@@ -285,12 +287,12 @@ function sheetEx(id) {
   const rm = x.cat === 'Peso' ? Math.max(0, ...hs.map(rm1)) : 0;
   sheet(x.name, `${x.notes ? `<p>${esc(x.notes)}</p>` : ''}
   <div class="vids">${x.videos.map((v, i) => vthumb(v, 'ex', id, i)).join('')}</div>
-  <button class="btn" data-a="vsearch" data-t="ex" data-id="${id}" data-name="${esc(x.name)}">${ic('play')}«Buscar video guía»</button>
+  <button class="btn" data-a="addLink" data-t="ex" data-id="${id}" data-name="${esc(x.name)}">${ic('plus')}${x.videos.length ? T('Agregar otro video') : T('Agregar enlace de video')}</button>
   <h2>«Progreso»</h2>${hs.length ? `${best != null ? `<div class="figs" style="margin:0 0 12px"><div><b>${nf(best)}</b><span>«mejor marca (»${u})</span></div>${rm ? `<div><b>${nf(Math.round(rm))}</b><span>«1RM estimado (kg)»</span></div>` : ''}<div><b>${hs.length}</b><span>«veces hecho»</span></div></div>` : ''}
   ${ms.length > 1 ? '<svg class="chart" data-chart="ex" role="img" aria-label="«Marca por sesión»"></svg>' : ''}
   <ul class="list">${hs.slice(0, 30).map(h => `<li><button class="go" data-a="editLog" data-id="${h.log.id}"><b>${esc(entryText(h))}</b><small>${fecha(h.log.date)} · ${esc(h.log.rname)}${h.note ? ` · ${esc(h.note)}` : ''}</small></button></li>`).join('')}</ul>` : '<p class="mut">«Aparecerá cuando registres la primera sesión con este ejercicio.»</p>'}
   <h2>«Datos»</h2><form data-form="ex" data-id="${id}"><label class="f">«Nombre»<input id="x-name" required value="${esc(x.name)}"></label><div class="g2"><label class="f">«Qué se mide»${catSel('x-cat', x.cat)}</label><label class="f">«Alternativas»<input id="x-alt" value="${esc(x.alt)}"></label></div>
-  <label class="f">«Notas de técnica»<textarea id="x-notes" rows="2">${esc(x.notes)}</textarea></label><button class="btn pri">«Guardar datos»</button></form>`);
+  <label class="f">«Descripción (opcional)»<textarea id="x-notes" rows="2">${esc(x.notes)}</textarea></label><div class="btns"><button class="btn pri">«Guardar datos»</button>${exUsed(id) ? '' : `<button type="button" class="btn del" data-a="delEx" data-id="${id}">«Eliminar ejercicio»</button>`}</div></form>`);
 }
 
 // ---------- Vista: Progreso ----------
@@ -361,7 +363,7 @@ function sheetSkill(id) {
   const best = l.filter(s => s.dist).slice().reverse();
   charts.set('skd', { type: 'line', unit: k.unit, pts: best.map(s => ({ x: +day(s.date), l: fecha(s.date, { day: 'numeric', month: 'short' }), y: s.dist })) });
   sheet(T(k.name), `${l.length ? `<div class="figs" style="margin-top:0"><div><b>${nf(Math.round(t * 10) / 10)}</b><span>«horas en total»</span></div><div><b>${nf(Math.round(t / wk * 10) / 10)}</b><span>«horas por semana activa»</span></div>${ds ? `<div><b>${nf(k.unit === 'm' && ds >= 1000 ? Math.round(ds / 10) / 100 : ds)}</b><span>${k.unit === 'm' && ds >= 1000 ? 'km' : k.unit} «en total»</span></div>` : `<div><b>${l.length}</b><span>«sesiones»</span></div>`}</div>` : ''}
-  <div class="btns"><button class="btn pri" data-a="logSkill" data-id="${id}">«Registrar sesión»</button><button class="btn" data-a="vsearch" data-t="sk" data-id="${id}" data-name="${esc(k.name)}">${ic('play')}«Buscar videos»</button><button class="btn" data-a="near" data-id="${id}">«Dónde practicar»</button><button class="btn" data-a="skillForm" data-id="${id}">«Editar»</button></div>
+  <div class="btns"><button class="btn pri" data-a="logSkill" data-id="${id}">«Registrar sesión»</button><button class="btn" data-a="addLink" data-t="sk" data-id="${id}" data-name="${esc(k.name)}">${ic('plus')}«Agregar enlace de video»</button><button class="btn" data-a="near" data-id="${id}">«Dónde practicar»</button><button class="btn" data-a="skillForm" data-id="${id}">«Editar»</button></div>
   <div class="vids" style="margin-top:12px">${k.videos.map((v, i) => vthumb(v, 'sk', id, i)).join('')}</div>
   ${best.length > 1 ? '<h2>«Distancia por sesión»</h2><svg class="chart" data-chart="skd" role="img" aria-label="«Distancia por sesión»"></svg>' : ''}
   <h2>«Sesiones»</h2>${l.length ? `<ul class="list">${l.map(s => `<li><button class="go" data-a="logSkill" data-id="${id}" data-s="${s.id}"><b>${esc(skText(s, k))}</b><small>${fecha(s.date)}${s.rpe ? ` «· esfuerzo» ${s.rpe}/10` : ''}${s.note ? ` · ${esc(s.note)}` : ''}</small></button><button class="ic" data-a="delSk" data-id="${s.id}" aria-label="«Eliminar»">${ic('x')}</button></li>`).join('')}</ul>` : '<p class="mut">«Todavía no hay sesiones.»</p>'}`);
@@ -381,74 +383,34 @@ function sheetSkillForm(id) {
   <div class="btns"><button class="btn pri">«Guardar»</button>${id ? `<button type="button" class="btn del" data-a="delSkill" data-id="${id}">«Eliminar con su historial»</button>` : ''}</div></form>`);
 }
 
-// ---------- YouTube ----------
-let vt = null, vres = [];
-const YC = 'nagym.busquedas';
-const ytCache = { // las búsquedas repetidas no gastan cupo; se guardan 30 días
-  all() { try { return JSON.parse(localStorage.getItem(YC)) || {}; } catch { return {}; } },
-  get(q) { const h = this.all()[norm(q)]; return h && Date.now() - h.t < 30 * 864e5 ? h.v : null; },
-  set(q, v) { const a = this.all(); a[norm(q)] = { t: Date.now(), v }; const k = Object.entries(a).sort((x, y) => y[1].t - x[1].t).slice(0, 150); try { localStorage.setItem(YC, JSON.stringify(Object.fromEntries(k))); } catch { } },
-};
+// ---------- Enlaces de YouTube ----------
+// La persona pega sus propios enlaces: la app no busca en YouTube ni necesita una clave
+let vt = null;
 const vids = (t, id) => t === 'sk' ? S.skills.find(s => s.id === id)?.videos : S.ex[id]?.videos;
-const ytUrl = q => 'https://www.youtube.com/results?search_query=' + encodeURIComponent(q);
 const ytId = s => { const m = String(s).trim().match(/(?:youtu\.be\/|[?&]v=|\/shorts\/|\/embed\/|\/live\/)([\w-]{11})|^([\w-]{11})$/); return m ? m[1] || m[2] : null; };
-function sheetSearch(t, id, name, cat) {
-  vt = { t, id, name, cat };
-  const q = LANG === 'en' ? `${name} ${t === 'sk' ? 'technique' : 'exercise form'}` : t === 'sk' ? `${name} técnica` : `${name} técnica ejercicio`;
-  sheet(t === 'any' ? T('Buscar videos') : `«Video para» ${name}`, `<form class="srch" data-form="yt"><input class="in" id="y-q" type="search" value="${esc(q)}" aria-label="«Buscar en YouTube»"><button class="btn pri">«Buscar»</button></form>
-  <div id="y-res"></div>
-  <h2 style="font-size:18px">«¿Ya tienes un video?»</h2><form class="srch" data-form="link"><input class="in" id="y-link" required placeholder="«Pega el enlace de YouTube»" aria-label="«Enlace de YouTube»" autocomplete="off"><button class="btn">«Guardar»</button></form>
-  <a class="lnk" id="y-open" target="_blank" rel="noopener" href="${ytUrl(q)}">«Abrir la búsqueda en YouTube»</a>`);
-  doSearch(q);
+const linkField = () => `<label class="f">«Enlace de YouTube»<input id="y-link" required inputmode="url" autocomplete="off" placeholder="https://youtu.be/…"></label><p class="mut" style="margin-bottom:12px">«En YouTube, toca Compartir y luego Copiar enlace.» <a target="_blank" rel="noopener" href="https://www.youtube.com">«Abrir YouTube»</a></p>`;
+function sheetNewEx(name = '') {
+  sheet(T('Agregar ejercicio'), `<form data-form="newEx"><label class="f">«Nombre»<input id="n-name" required maxlength="100" autocomplete="off" value="${esc(name)}"></label><label class="f">«Descripción (opcional)»<textarea id="n-notes" rows="3" maxlength="2000"></textarea></label>${linkField()}<div class="btns"><button class="btn pri wide">«Guardar»</button></div></form>`);
+  $(name ? '#n-notes' : '#n-name').focus();
 }
-const ytDec = s => new DOMParser().parseFromString(String(s), 'text/html').documentElement.textContent;
-// La clave se pide en el buscador la primera vez y se cambia en Ajustes
-const ytForm = () => `<form data-form="key" class="srch"><input class="in" id="g-key" type="password" required autocomplete="off" placeholder="${ytKey() ? T('Clave guardada') : T('Pega aquí tu clave')}" aria-label="«Clave de YouTube»"><button class="btn pri">«Guardar»</button></form>
-  <details style="margin-top:8px" ${ytKey() ? '' : 'open'}><summary class="lnk" style="cursor:pointer">«Cómo obtener la clave gratis»</summary><ol class="steps"><li>«Entra a» <a target="_blank" rel="noopener" href="https://console.cloud.google.com/apis/library/youtube.googleapis.com">«Google Cloud, YouTube Data API v3»</a>«, crea un proyecto y toca Habilitar.»</li><li>«En Credenciales, elige Crear credenciales y luego Clave de API.»</li><li>«En las restricciones, permite solo YouTube Data API v3 y el sitio» <b>${esc(location.origin === 'null' ? T('donde publiques la app') : location.origin + '/*')}</b>.</li><li>«Copia la clave y pégala arriba.»</li></ol><p class="mut">«Permite 100 búsquedas por día. La clave queda solo en este dispositivo: no va a tu Drive ni a los respaldos.»</p></details>`;
-async function doSearch(q) {
-  const box = $('#y-res'), key = ytKey(), hit = ytCache.get(q); $('#y-open').href = ytUrl(q);
-  if (DEMO) { vres = DEMO.videos(vt.name); return paintRes(); }
-  if (!key && !hit) {
-    box.innerHTML = `<div class="empty" style="margin-top:14px"><p style="margin-bottom:12px">«Para buscar tutoriales pega tu propia clave de YouTube. Es gratis y se hace una sola vez en cada equipo.»</p>${ytForm()}</div>`; return;
-  }
-  box.innerHTML = '<p class="mut" style="padding:20px 0">«Buscando…»</p>';
-  try {
-    let items = hit;
-    if (!items) {
-      const u = new URL('https://www.googleapis.com/youtube/v3/search');
-      u.search = new URLSearchParams({ part: 'snippet', type: 'video', videoEmbeddable: 'true', maxResults: '12', relevanceLanguage: LANG, q, key });
-      const r = await fetch(u), j = await r.json();
-      if (!r.ok) throw Object.assign(new Error(j.error?.message || r.status), { why: JSON.stringify(j.error || '') });
-      items = (j.items || []).filter(i => i.id?.videoId).map(i => ({ id: i.id.videoId, title: ytDec(i.snippet.title), ch: ytDec(i.snippet.channelTitle) }));
-      ytCache.set(q, items);
-    }
-    vres = items;
-    if ($('#y-res') === box) paintRes();
-  } catch (e) {
-    const w = e.why || '', bad = /API key not valid|API_KEY_INVALID/i.test(w);
-    const m = /quota|rateLimit/i.test(w) ? T('Se acabaron las búsquedas nuevas de hoy. Las que ya se hicieron siguen funcionando, y puedes pegar enlaces.') : bad ? T('YouTube no reconoce la clave. Cópiala completa y pégala de nuevo.') : /referer|referrer/i.test(w) ? T('La clave no permite esta dirección. Agrégala en las restricciones de la clave en Google Cloud.') : /has not been used|disabled|SERVICE_DISABLED/i.test(w) ? T('Falta habilitar “YouTube Data API v3” en tu proyecto de Google Cloud.') : navigator.onLine === false ? T('Sin conexión. Los videos necesitan internet.') : T('No se pudo buscar en YouTube. Intenta de nuevo.');
-    box.innerHTML = `<div class="empty" style="margin-top:14px"><p${bad ? ' style="margin-bottom:12px"' : ''}>${m}</p>${bad ? ytForm() : ''}</div>`;
-  }
+function sheetLink(t, id, name, cat) {
+  vt = { t, id, name, cat, back: $('#sheet').open ? sheetNow.fn : null };
+  sheet(`«Video para» ${name}`, `<form data-form="link">${linkField()}<div class="btns"><button class="btn pri wide">«Guardar»</button></div></form>`, vt.back && (() => remember(vt.back)));
 }
-const hasVid = v => !!vids(vt.t, vt.id)?.some(x => x.id === v.id);
-function paintRes() {
-  $('#y-res').innerHTML = vres.length ? `<p class="mut" style="margin-top:12px">«Resultados de YouTube.» <a target="_blank" rel="noopener" href="https://www.youtube.com/t/terms">«Términos»</a> · <a target="_blank" href="privacidad.html">«Privacidad»</a></p><div class="res">${vres.map((v, i) => `<div><button data-a="play" data-t="res" data-i="${i}"><img loading="lazy" alt="" src="https://i.ytimg.com/vi/${esc(v.id)}/mqdefault.jpg"><b>${esc(v.title)}</b><small>${esc(v.ch)}</small></button><button class="btn" data-a="attach" data-i="${i}" ${hasVid(v) ? 'disabled' : ''}>${hasVid(v) ? T('Guardado') : T('Guardar')}</button></div>`).join('')}</div>` : '<p class="mut" style="padding:20px 0">«Sin resultados. Prueba con otras palabras.»</p>';
+function addVid(t, id, v) { // guarda al tiro; el título llega después, si YouTube responde
+  const l = vids(t, id); if (l.some(x => x.id === v)) return;
+  l.push({ id: v, title: T('Video de YouTube'), ch: '', at: today() });
+  if (!DEMO) fetch('https://www.youtube.com/oembed?format=json&url=' + encodeURIComponent('https://www.youtube.com/watch?v=' + v), { signal: AbortSignal.timeout?.(8000) }).then(r => r.ok ? r.json() : null).then(j => {
+    const x = j?.title && vids(t, id)?.find(x => x.id === v); if (!x) return;
+    x.title = String(j.title).slice(0, 300); x.ch = String(j.author_name || '').slice(0, 300); save(); if (!$('#sheet').open && !document.activeElement?.matches('input,textarea')) draw();
+  }).catch(() => { });
 }
-function attach(v, then) {
-  if (vt.t === 'any') return sheetAssign(v);
-  if (vt.t === 'ex' && !S.ex[vt.id]) vt.id = getEx(vt.name, vt.cat || 'Peso').id; // alternativa que aún no existía
-  const l = vids(vt.t, vt.id); if (!l.some(x => x.id === v.id)) l.push({ id: v.id, title: v.title, ch: v.ch || '', at: today() });
-  save(); draw(); toast(`«Guardado en» ${vt.name}`); then?.();
-}
-function sheetAssign(v) {
-  fillLists(); ui.assign = v;
-  sheet(T('Guardar ejercicio'), `<p>${esc(v.title)}</p><form data-form="assign" style="margin-top:12px"><label class="f">«Ejercicio»<input id="a-name" required list="dl-ex" autocomplete="off" value="${esc(vt.name)}"></label><p class="mut">«Si no existe, se crea.»</p><div class="btns"><button class="btn pri">«Guardar»</button><button type="button" class="btn" data-a="back">«No guardar»</button></div></form>`, () => sheetSearch('any', '', vt.name));
-}
+const exUsed = id => S.routines.some(r => r.items.some(i => i.ex === id)) || S.logs.some(l => l.entries.some(e => e.ex === id)) || Object.values(S.drafts).some(d => d.extra?.some(i => i.ex === id));
 function sheetPlay(t, id, i) {
-  const v = t === 'res' ? vres[i] : vids(t, id)[i], back = sheetNow.fn;
+  const v = vids(t, id)[i], back = $('#sheet').open ? sheetNow.fn : null;
   const url = 'https://www.youtube.com/watch?v=' + encodeURIComponent(v.id), local = DEMO || location.protocol === 'file:';
   sheet(v.title, `${local ? `<p class="empty">${DEMO ? T('Aquí se reproduce el video. En esta vista de prueba el reproductor de YouTube está bloqueado; en la app instalada funciona.') : T('YouTube no permite reproducir videos cuando la app se abre como archivo suelto. Usa la versión instalada o ábrelo en YouTube.')}</p>` : `<div class="play"><iframe src="https://www.youtube-nocookie.com/embed/${encodeURIComponent(v.id)}?playsinline=1&rel=0" title="${esc(v.title)}" allow="autoplay; encrypted-media; fullscreen; picture-in-picture" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe></div>`}
-  <div class="btns">${t !== 'res' ? '' : hasVid(v) ? '<button class="btn" disabled>«Guardado»</button>' : `<button class="btn pri" data-a="attach" data-i="${i}">${vt.t === 'sk' ? T('Guardar') : T('Guardar ejercicio')}</button><button class="btn" data-a="back">«No guardar»</button>`}<a class="btn" target="_blank" rel="noopener" href="${url}">«Abrir en YouTube»</a>${t === 'res' ? '' : `<button class="btn del" data-a="delVid" data-t="${t}" data-id="${esc(id)}" data-i="${i}">«Quitar video»</button>`}</div>`, back);
+  <div class="btns"><a class="btn" target="_blank" rel="noopener" href="${url}">«Abrir en YouTube»</a><button class="btn del" data-a="delVid" data-t="${t}" data-id="${esc(id)}" data-i="${i}">«Quitar video»</button></div>`, back && (() => remember(back)));
 }
 
 // ---------- Ajustes ----------
@@ -456,7 +418,6 @@ function sheetSettings() {
   const c = S.cfg, ck = (k, l) => `<li><label style="flex:1;display:flex;justify-content:space-between;align-items:center;min-height:56px">${l}<input type="checkbox" data-cfg="${k}" ${c[k] ? 'checked' : ''} style="width:24px;height:24px;accent-color:var(--ink)"></label></li>`;
   sheet(T('Ajustes'), `<label class="f">Idioma / Language<select id="g-lang"><option value="es">Español</option><option value="en" ${LANG === 'en' ? 'selected' : ''}>English</option></select></label><h2>«Cuenta»</h2><div id="g-acc">${window.Sync?.panel() || ''}</div><div class="btns"><button class="btn wide" data-a="mine">«Tus datos son tuyos: qué se guarda y qué permisos hay»</button></div><h2>«Programa»</h2><div class="g2"><label class="f">«Inicio del programa»<input type="date" id="g-start" value="${S.start}"></label><label class="f">«Semanas»<input id="g-weeks" inputmode="numeric" value="${S.weeks}"></label></div>
   <ul class="list">${ck('auto', T('Iniciar descanso al marcar una serie'))}${ck('sound', T('Sonido y vibración al terminar'))}${ck('awake', T('Mantener la pantalla encendida al entrenar'))}${ACC && !DEMO ? ck('renew', T('Renovar solo el permiso de Google')) : ''}</ul>
-  <h2>«Videos de YouTube»</h2><p class="mut" style="margin-bottom:8px">«Tu clave se usa para buscar los tutoriales de tus ejercicios.»</p>${ytForm()}${ytKey() ? '<div class="btns"><button class="btn del" data-a="delKey">«Borrar clave»</button></div>' : ''}
   <h2>«Respaldo en archivo»</h2><p class="mut">«Una copia de todo en un archivo, para guardarla o cargarla en otro equipo.»</p>
   <div class="btns"><button class="btn pri" data-a="backup">«Descargar respaldo»</button><label class="btn">«Cargar respaldo»<input type="file" id="g-file" accept=".json,application/json" hidden></label></div>
   <h2>«Llevar tus sesiones a otra planilla»</h2><p class="mut">«Tus sesiones en el mismo orden de columnas que la hoja REGISTRO.»</p><div class="btns"><button class="btn" data-a="copyReg">«Copiar para pegar»</button><button class="btn" data-a="csv">«Descargar CSV»</button></div>
@@ -606,23 +567,17 @@ const A = {
   delRoutine: (_, d) => { closeSheet(); undoable(T('Rutina eliminada. Tu historial se conserva.'), () => { S.routines = S.routines.filter(r => r.id !== d.id); S.plans = S.plans.map(p => ({ ...p, days: p.days.filter(x => x.rid !== d.id) })); delete S.drafts[d.id]; if (ui.rid === d.id) ui.rid = null; }); },
   editItem: (_, d) => sheetItem(d.id, +d.i),
   delItem: (_, d) => { closeSheet(); undoable(T('Ejercicio quitado de la rutina'), () => R(d.id).items.splice(+d.i, 1)); },
-  newEx: (_, d) => { const x = getEx(d.name, 'Peso'); save(); ui.q = ''; draw(); remember(() => sheetEx(x.id)); },
+  newEx: (_, d) => sheetNewEx(d.name),
+  delEx: (_, d) => { closeSheet(); undoable(T('Ejercicio eliminado de tu lista'), () => delete S.ex[d.id]); },
   exDetail: (_, d) => remember(() => sheetEx(d.id)),
   skill: (_, d) => remember(() => sheetSkill(d.id)), logSkill: (_, d) => sheetLogSkill(d.id, d.s), skillForm: (_, d) => sheetSkillForm(d.id),
   delSk: (_, d) => { closeSheet(); undoable(T('Sesión eliminada'), () => S.sk = S.sk.filter(s => s.id !== d.id)); },
   delSkill: (_, d) => { closeSheet(); undoable(T('Deporte eliminado'), () => { S.skills = S.skills.filter(s => s.id !== d.id); S.sk = S.sk.filter(s => s.skill !== d.id); }); },
-  vsearch: (_, d) => sheetSearch(d.t, d.id, d.name, d.cat),
+  addLink: (_, d) => sheetLink(d.t, d.id, d.name, d.cat),
   playList: (_, d) => sheetPlay(d.t, d.id, 0),
-  play: (_, d) => {
-    if (d.t !== 'res') return sheetPlay(d.t, d.id, +d.i);
-    const q = $('#y-q').value, v = { ...vt }, r = vres;
-    sheetPlay('res', '', +d.i);
-    setBack(() => { sheetSearch(v.t, v.id, v.name, v.cat); $('#y-q').value = q; vres = r; doSearch(q); });
-  },
-  attach: (_, d) => attach(vres[+d.i], () => $('#y-res') ? paintRes() : closeSheet()),
+  play: (_, d) => sheetPlay(d.t, d.id, +d.i),
   delVid: (_, d) => { closeSheet(); undoable(T('Video quitado'), () => vids(d.t, d.id).splice(+d.i, 1)); },
   settings: () => sheetSettings(),
-  delKey: () => { try { localStorage.removeItem(ytSlot()); } catch { } keepY(sheetSettings); toast(T('Clave borrada')); },
   backup: () => { download(`tolift-respaldo-${today()}.json`, JSON.stringify(S), 'application/json'); },
   csv: () => download(`tolift-registro-${today()}.csv`, '\ufeff' + registro().map(r => r.map(c => `"${String(c).replace(/"/g, '""')}"`).join(';')).join('\r\n'), 'text/csv'),
   copyReg: async () => { const r = registro().slice(1); if (!r.length) return toast(T('Todavía no hay sesiones')); try { await navigator.clipboard.writeText(r.map(x => x.map(c => String(c).replace(/[\t\n\r]+/g, ' ')).join('\t')).join('\n')); toast(`${plural(r.length, T('fila copiada'), T('filas copiadas'))}«. Pégalas en REGISTRO.»`); } catch { toast(T('No se pudo copiar. Usa Descargar CSV.')); } },
@@ -632,10 +587,6 @@ const A = {
   undo: () => { if (undoSnap) { S = JSON.parse(undoSnap); save(); draw(); toast(T('Listo, recuperado')); } },
 };
 const keepY = fn => { const y = $('#sheet').scrollTop; fn(); $('#sheet').scrollTop = y; };
-function setBack(fn) {
-  sheetNow.back = fn;
-  const h = $('#sheet .sh>header'); if (!h.querySelector('[data-a=back]')) h.insertAdjacentHTML('afterbegin', `<button class="ic" data-a="back" aria-label="«Volver»" style="transform:rotate(-90deg)">${ic('up')}</button>`);
-}
 function finish() {
   const d = cur(), its = itemsOf(d); let miss = 0;
   const has = its.some(it => isDone(d.e[it.id], exFor(d, it).cat));
@@ -705,15 +656,16 @@ const FORMS = {
     if (!k) S.skills.push(k = { id: 's' + uid(), videos: [] });
     Object.assign(k, { name: n, state: $('#h-state').value, unit: $('#h-unit').value }); save(); closeSheet();
   },
-  yt: () => { const q = $('#y-q').value.trim(); if (q) doSearch(q); },
-  link: async () => {
-    const id = ytId($('#y-link').value); if (!id) return toast(T('Ese enlace no parece de YouTube'));
-    let title = T('Video de YouTube'), ch = ''; const t = { ...vt };
-    try { const r = await fetch('https://www.youtube.com/oembed?format=json&url=' + encodeURIComponent('https://www.youtube.com/watch?v=' + id), { signal: AbortSignal.timeout?.(4000) }); if (r.ok) { const j = await r.json(); title = j.title || title; ch = j.author_name || ''; } } catch { }
-    vt = t; attach({ id, title, ch }, closeSheet);
+  newEx: () => {
+    const n = $('#n-name').value.trim(), v = ytId($('#y-link').value), d = $('#n-notes').value.trim(); if (!n) return; if (!v) return toast(T('Ese enlace no parece de YouTube'));
+    const had = findEx(n), x = getEx(n, 'Peso'); if (d) x.notes = d; addVid('ex', x.id, v);
+    ui.q = ''; save(); closeSheet(); draw(); toast(had ? `«Enlace guardado en» ${x.name}` : T('Ejercicio guardado'));
   },
-  assign: () => { const n = $('#a-name').value.trim(); if (!n) return; const x = getEx(n, 'Peso'); vt = { t: 'ex', id: x.id, name: x.name }; ui.q = ''; attach(ui.assign, () => remember(() => sheetEx(x.id))); },
-  key: f => { const k = $('#g-key').value.trim(); if (!k) return; try { localStorage.setItem(ytSlot(), k); } catch { } f.closest('#y-res') ? doSearch($('#y-q').value.trim() || vt.name) : keepY(sheetSettings); toast(T('Clave guardada')); },
+  link: () => {
+    const v = ytId($('#y-link').value); if (!v) return toast(T('Ese enlace no parece de YouTube'));
+    if (vt.t === 'ex' && !S.ex[vt.id]) vt.id = getEx(vt.name, vt.cat || 'Peso').id; // alternativa que aún no existía
+    const { t, id, name, back } = vt; addVid(t, id, v); save(); draw(); back ? remember(back) : closeSheet(); toast(`«Enlace guardado en» ${name}`);
+  },
 };
 document.addEventListener('click', e => {
   const el = e.target.closest('[data-a]'); if (!el || el.disabled) return;

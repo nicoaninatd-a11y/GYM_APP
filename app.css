@@ -73,13 +73,14 @@ background:radial-gradient(circle,#0000 0 17%,#0003 17.5% 19%,#fff3 19.5% 41%,#0
 .lnk{vertical-align:middle;min-height:44px;font-weight:650;display:inline-flex;align-items:center;gap:6px;margin-right:16px}
 .vids{display:flex;gap:8px;overflow-x:auto;margin:6px 0}
 .vid{flex:none;width:156px;text-align:left;font-size:13px;line-height:1.25}
-.vid img,.res img{width:100%;aspect-ratio:16/9;object-fit:cover;border-radius:8px;background:var(--line);display:block;margin-bottom:4px}
-.vid span,.res b{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.vid img{width:100%;aspect-ratio:16/9;object-fit:cover;border-radius:8px;background:var(--line);display:block;margin-bottom:4px}
+.vid span{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 
 .list{list-style:none;margin:0;padding:0}
 .list>li{display:flex;align-items:center;gap:6px;border-bottom:1px solid var(--line);min-height:60px}
 .list .go{flex:1;text-align:left;padding:10px 0;min-height:60px}
 .list .go b{display:block;line-height:1.25;overflow-wrap:anywhere}
+.cut{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .list .val{font-weight:800;font-size:19px;font-stretch:80%;text-align:right;white-space:nowrap}
 .dot{width:36px;height:36px;border-radius:50%;background:radial-gradient(circle,var(--bg) 0 16%,#0003 17% 24%,var(--k) 25% 60%,#0003 61% 65%,var(--k) 66%);flex:none;margin-right:8px}
 .figs{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:16px}
@@ -99,9 +100,6 @@ dialog::backdrop{background:#000a}
 .f{display:block;margin-bottom:12px;font-weight:600;font-size:15px}
 .f>input,.f>select,.f>textarea{margin-top:4px;font-weight:400}
 .g2{display:grid;grid-template-columns:1fr 1fr;gap:0 12px}
-.res{display:grid;grid-template-columns:1fr 1fr;gap:16px 12px;margin-top:14px}
-.res>div>button:first-child{text-align:left;width:100%;font-size:14px;line-height:1.3}
-.res .btn{width:100%;margin-top:6px}
 .play{position:relative;aspect-ratio:16/9;background:#000;border-radius:12px;overflow:hidden}
 .play.tall{aspect-ratio:9/14;max-height:62dvh;margin:auto}
 .play iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
@@ -121,7 +119,6 @@ nav button.on{color:var(--ink);font-weight:750}
 #toast:popover-open{margin:0;border:0;background:none;padding:0;inset:auto auto calc(76px + env(safe-area-inset-bottom)) 50%}
 #toast>div{background:var(--ink);color:var(--bg);border-radius:12px;padding:10px 16px;display:flex;gap:14px;align-items:center;font-weight:600}
 #toast button{text-decoration:underline;min-height:32px}
-@media(min-width:700px){.res{grid-template-columns:repeat(3,1fr)}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 
 nav:empty{display:none}
