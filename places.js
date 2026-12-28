@@ -2,7 +2,7 @@
 /* Centros deportivos cercanos. Opcional: solo pide la ubicación cuando la persona toca el botón.
    La ubicación se usa redondeada (unos 100 m), no se guarda y no llega a la planilla. Datos y mapa: OpenStreetMap. */
 const Places = (() => {
-  // deporte: [cómo se busca, etiqueta en OpenStreetMap, palabras en el nombre del lugar, búsqueda en Google Maps]
+  // habilidad: [cómo se busca, etiqueta en OpenStreetMap, palabras en el nombre del lugar, búsqueda en Google Maps]
   const KINDS = [
     [/nata|swim|pisci|acua/, 'swimming', 'nataci|piscina|swim|acuatic', 'piscina natación'],
     [/kick|muay|mma/, 'kickboxing|muay_thai|mixed_martial_arts|martial_arts', 'kick|muay|mma', 'kickboxing'],
@@ -11,7 +11,7 @@ const Places = (() => {
     [/basq|bask|balonc/, 'basketball', 'basket|b.squet', 'cancha de básquetbol'], [/futbol|soccer|futsal/, 'soccer|futsal', 'f.tbol|futsal', 'cancha de fútbol'],
     [/padel/, 'padel|paddle_tennis', 'p.del', 'cancha de pádel'], [/tenis|tennis/, 'tennis', 'tenis|tennis', 'cancha de tenis'], [/vole|volley/, 'volleyball|beachvolleyball', 'vole|volley', 'cancha de vóleibol'],
     [/yoga/, 'yoga', 'yoga', 'yoga'], [/pilates/, 'pilates', 'pilates', 'pilates'], [/judo|karate|jiu|taek|marcial|martial|aikido/, 'judo|karate|jiu-?jitsu|taekwondo|martial_arts|aikido', 'judo|karate|jiu|taekwondo|marcial', 'artes marciales'],
-    [/patin|skat/, 'skateboard|roller_skating|ice_skating', 'skate|patin', 'pista de patinaje'], [/atlet|correr|running|trote/, 'athletics|running', 'atletismo|estadio', 'pista atlética'], [/gim|gym|pesas|fitness|muscul/, 'fitness', 'gym|gimnasio|fitness', 'gimnasio'],
+    [/patin|skat/, 'skateboard|roller_skating|ice_skating', 'skate|patin', 'pista de patinaje'], [/atlet|correr|running|trote/, 'athletics|running', 'atletismo|estadio', 'pista atlética'], [/gim|gym|pesas|fitness|muscul|hiit|funcional|calis/, 'fitness', 'gym|gimnasio|fitness', 'gimnasio'],
   ];
   const kind = name => { const n = norm(name), k = KINDS.find(k => k[0].test(n)); if (k) return { tag: k[1], word: k[2], g: k[3], gym: k[1] === 'fitness' }; const w = n.replace(/[^a-z0-9 ]/g, '').trim(); return { tag: w.replace(/ /g, '_') || 'x', word: w || 'x', g: name }; };
   let pos = null, sid = '', list = [], map = null, layer = null, seq = 0, state = '', timer = null; // pos vive solo en memoria
@@ -58,8 +58,8 @@ const Places = (() => {
   const round = v => Math.round(v * 1000) / 1000;
   function open(id) {
     if (id) sid = id; else sid ||= ([...S.skills].sort((a, b) => ST.indexOf(a.state) - ST.indexOf(b.state))[0] || {}).id;
-    if (!S.skills.length) return toast(T('Primero agrega un deporte'));
-    sheet(T('Dónde practicar'), `<label class="f">«Deporte»<select id="pl-sport">${S.skills.map(s => `<option value="${s.id}" ${s.id === sport().id ? 'selected' : ''}>${esc(T(s.name))}</option>`).join('')}</select></label>
+    if (!S.skills.length) return toast(T('Primero agrega una habilidad'));
+    sheet(T('Dónde practicar'), `<label class="f">«Habilidad»<select id="pl-sport">${S.skills.map(s => `<option value="${s.id}" ${s.id === sport().id ? 'selected' : ''}>${esc(T(s.name))}</option>`).join('')}</select></label>
     <label class="f">«Radio»: <span id="pl-km">${km()}</span> km<input type="range" id="pl-r" min="1" max="30" step="1" value="${km()}"></label>
     <div class="btns" style="margin-top:0"><button class="btn pri wide" data-a="nearMe">«Usar mi ubicación»</button></div>
     <form class="srch" data-form="near" style="margin-top:10px"><input class="in" id="pl-q" required placeholder="«O escribe una comuna o dirección»" aria-label="«Comuna o dirección»"><button class="btn">«Buscar»</button></form>

@@ -1,7 +1,7 @@
 {
   "name": "tolift",
   "short_name": "tolift",
-  "description": "Registro de entrenamiento, rutinas, videos guía y deportes",
+  "description": "Registro de entrenamiento, rutinas, videos guía y habilidades",
   "lang": "es",
   "start_url": "./",
   "scope": "./",

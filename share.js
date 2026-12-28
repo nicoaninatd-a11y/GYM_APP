@@ -52,7 +52,7 @@ const Share = window.Share = (() => {
   function preview() {
     const g = got;
     sheet(g.name, `<p class="mut">${g.plan ? '«Plan de entrenamiento compartido contigo.»' : '«Rutina compartida contigo.»'} «Revísalo antes de agregarlo: lo creó otra persona y puede no ser adecuado para ti.»</p>
-    ${ios() ? '<div class="empty" style="margin-top:12px"><p>«¿Usas tolift desde el ícono de tu iPhone? Ahí los datos van aparte. Copia el enlace, abre la app y toca Rutinas, Importar.»</p><div class="btns"><button class="btn" data-a="shCopyGot">«Copiar enlace»</button></div></div>' : ''}
+    ${ios() ? '<div class="empty" style="margin-top:12px"><p>«¿Usas tolift desde el ícono de tu iPhone? Ahí los datos van aparte. Copia el enlace, abre la app y toca Rutinas, Más opciones, Importar.»</p><div class="btns"><button class="btn" data-a="shCopyGot">«Copiar enlace»</button></div></div>' : ''}
     ${g.plan && g.days.length ? `<h2>«Días»</h2><p>${g.days.map(d => esc(d.label || g.rs[d.i].name)).join(' · ')}</p>` : ''}
     ${g.rs.map(q => `<h2>${esc(q.name)}</h2><ul class="list">${q.items.map(i => `<li><div class="go"><b>${esc(i.name)}</b><small>${esc([T(i.block), planText(i), i.videos.length && plural(i.videos.length, T('video'), T('videos'))].filter(Boolean).join(' · '))}</small>${i.notes ? `<small style="display:block">${esc(i.notes)}</small>` : ''}</div></li>`).join('')}</ul>`).join('')}
     <div class="decide">${g.plan ? '<label class="ck"><input type="checkbox" id="sh-use">«Usar este plan desde ahora»</label>' : ''}<button class="btn pri wide" data-a="shAdd">«Agregar a mi app»</button><div style="grid-template-columns:1fr"><button class="btn" data-a="close">«No agregar»</button></div></div>`);
